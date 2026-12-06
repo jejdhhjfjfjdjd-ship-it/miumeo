@@ -11,12 +11,14 @@ const PLAYLIST = [
 
 let idx = 0;
 let audio, art, titleEl, artistEl, playBtn, prevBtn, nextBtn, closeBtn, seekEl, volEl, curEl, durEl, fab, dock;
+let isDraggingSeek = false;
+let rafId = null;
+
 let state = {
   volume: 0.75,
   muted: false,
   loop: true,
-  shuffle: false,
-  seeking: false
+  shuffle: false
 };
 
 function formatTime(sec) {
@@ -28,12 +30,7 @@ function formatTime(sec) {
 
 function saveState() {
   try {
-    localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify({
-      volume: state.volume,
-      muted: state.muted,
-      loop: state.loop,
-      shuffle: state.shuffle
-    }));
+    localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(state));
   } catch (e) {}
 }
 
@@ -79,25 +76,45 @@ function syncPlayingUI(playing) {
   if (art) art.classList.toggle('is-spinning', playing);
 }
 
-function syncProgressUI() {
+function renderProgress() {
   if (!audio) return;
   const cur = audio.currentTime || 0;
-  const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
+  const dur = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0;
+
   if (curEl) curEl.textContent = formatTime(cur);
   if (durEl) durEl.textContent = formatTime(dur);
-  if (seekEl && !state.seeking) {
-    seekEl.value = dur > 0 ? ((cur / dur) * 100).toFixed(2) : 0;
+
+  if (seekEl && !isDraggingSeek) {
+    const max = parseFloat(seekEl.max) || 100;
+    seekEl.value = dur > 0 ? ((cur / dur) * max).toFixed(2) : 0;
+  }
+}
+
+function startProgressLoop() {
+  stopProgressLoop();
+  const tick = () => {
+    renderProgress();
+    if (audio && !audio.paused && !audio.ended) {
+      rafId = requestAnimationFrame(tick);
+    }
+  };
+  rafId = requestAnimationFrame(tick);
+}
+
+function stopProgressLoop() {
+  if (rafId !== null) {
+    cancelAnimationFrame(rafId);
+    rafId = null;
   }
 }
 
 function load(i, autoPlay = false) {
   if (!PLAYLIST.length || !audio) return;
-  idx = ((i % PLAYLIST.length) + PLAYLIST.length) % PLAYLIST.length;
+  const nextIdx = ((i % PLAYLIST.length) + PLAYLIST.length) % PLAYLIST.length;
+  const sameTrack = nextIdx === idx && audio.getAttribute('src') === PLAYLIST[nextIdx].src;
+  idx = nextIdx;
+
   const t = PLAYLIST[idx];
-
-  audio.src = t.src;
-  audio.load();
-
   if (titleEl) titleEl.textContent = t.title;
   if (artistEl) artistEl.textContent = t.artist;
   if (art && t.art) {
@@ -106,7 +123,14 @@ function load(i, autoPlay = false) {
   }
 
   try { localStorage.setItem('tt-bgm-idx', String(idx)); } catch (e) {}
-  syncProgressUI();
+
+  if (!sameTrack) {
+    audio.src = t.src;
+    audio.load();
+  }
+
+  audio.loop = PLAYLIST.length === 1 && state.loop;
+  renderProgress();
 
   if (autoPlay) {
     audio.play().catch(() => {});
@@ -115,7 +139,7 @@ function load(i, autoPlay = false) {
 
 function togglePlay() {
   if (!audio) return;
-  if (!audio.src) load(idx, false);
+  if (!audio.getAttribute('src')) load(idx, false);
 
   if (audio.paused) {
     audio.muted = false;
@@ -124,22 +148,27 @@ function togglePlay() {
     audio.play().then(() => {
       syncPlayingUI(true);
       showDock(true);
+      startProgressLoop();
     }).catch(() => {
       window.__TT?.toast?.('Không phát được nhạc', true);
     });
   } else {
     audio.pause();
     syncPlayingUI(false);
+    stopProgressLoop();
   }
 }
 
 function nextTrack(autoPlay = true) {
   if (!PLAYLIST.length) return;
-  if (state.shuffle && PLAYLIST.length > 1) {
+  if (PLAYLIST.length === 1) {
+    audio.currentTime = 0;
+    if (autoPlay) audio.play().catch(() => {});
+    return;
+  }
+  if (state.shuffle) {
     let next = idx;
-    while (next === idx) {
-      next = Math.floor(Math.random() * PLAYLIST.length);
-    }
+    while (next === idx) next = Math.floor(Math.random() * PLAYLIST.length);
     load(next, autoPlay);
   } else {
     load(idx + 1, autoPlay);
@@ -148,7 +177,7 @@ function nextTrack(autoPlay = true) {
 
 function prevTrack(autoPlay = true) {
   if (!PLAYLIST.length || !audio) return;
-  if (audio.currentTime > 3) {
+  if (audio.currentTime > 3 || PLAYLIST.length === 1) {
     audio.currentTime = 0;
     if (autoPlay && audio.paused) audio.play().catch(() => {});
     return;
@@ -156,13 +185,47 @@ function prevTrack(autoPlay = true) {
   load(idx - 1, autoPlay);
 }
 
+function bindSeekEvents() {
+  if (!seekEl) return;
+
+  const beginDrag = () => {
+    isDraggingSeek = true;
+  };
+
+  const endDrag = () => {
+    if (!isDraggingSeek) return;
+    if (audio && Number.isFinite(audio.duration) && audio.duration > 0) {
+      const max = parseFloat(seekEl.max) || 100;
+      const ratio = Math.min(1, Math.max(0, parseFloat(seekEl.value) / max));
+      audio.currentTime = ratio * audio.duration;
+    }
+    isDraggingSeek = false;
+    renderProgress();
+  };
+
+  seekEl.addEventListener('pointerdown', beginDrag);
+  seekEl.addEventListener('mousedown', beginDrag);
+  seekEl.addEventListener('touchstart', beginDrag, { passive: true });
+
+  seekEl.addEventListener('input', () => {
+    if (!audio || !Number.isFinite(audio.duration) || audio.duration <= 0) return;
+    const max = parseFloat(seekEl.max) || 100;
+    const ratio = Math.min(1, Math.max(0, parseFloat(seekEl.value) / max));
+    if (curEl) curEl.textContent = formatTime(ratio * audio.duration);
+  });
+
+  seekEl.addEventListener('change', endDrag);
+  window.addEventListener('pointerup', endDrag);
+  window.addEventListener('mouseup', endDrag);
+  window.addEventListener('touchend', endDrag);
+}
+
 function setupAutoPlay() {
   if (!audio) return;
 
+  const events = ['click', 'touchstart', 'keydown', 'scroll'];
   const cleanup = () => {
-    ['click', 'touchstart', 'keydown', 'scroll'].forEach(evt =>
-      document.removeEventListener(evt, unlockOnInteraction)
-    );
+    events.forEach(evt => document.removeEventListener(evt, unlockOnInteraction));
   };
 
   const unlockOnInteraction = () => {
@@ -170,34 +233,26 @@ function setupAutoPlay() {
     state.muted = false;
     saveState();
 
-    if (audio.paused) {
-      audio.play().then(() => {
-        showDock(true);
-        syncPlayingUI(true);
-        cleanup();
-      }).catch(() => {});
-    } else {
+    const p = audio.paused ? audio.play() : Promise.resolve();
+    p.then(() => {
       showDock(true);
       syncPlayingUI(true);
+      startProgressLoop();
       cleanup();
-    }
+    }).catch(() => {});
   };
 
   audio.volume = state.volume;
   audio.muted = false;
 
-  // Thử phát có tiếng ngay khi vào web
   audio.play().then(() => {
     showDock(true);
     syncPlayingUI(true);
+    startProgressLoop();
   }).catch(() => {
-    // Nếu trình duyệt chặn autoplay có tiếng -> chạy ngầm muted, mở tiếng ngay khi có tương tác đầu tiên
     audio.muted = true;
     audio.play().catch(() => {});
-
-    ['click', 'touchstart', 'keydown', 'scroll'].forEach(evt =>
-      document.addEventListener(evt, unlockOnInteraction, { passive: true })
-    );
+    events.forEach(evt => document.addEventListener(evt, unlockOnInteraction, { passive: true }));
   });
 }
 
@@ -226,11 +281,9 @@ export function initMusic() {
     }
   } catch (e) {}
 
-  audio.volume = state.volume;
-  audio.loop = state.loop && PLAYLIST.length === 1;
   if (volEl) volEl.value = state.volume;
-
   load(idx, false);
+  bindSeekEvents();
 
   fab.addEventListener('click', () => {
     showDock(true);
@@ -240,10 +293,7 @@ export function initMusic() {
   playBtn?.addEventListener('click', togglePlay);
   prevBtn?.addEventListener('click', () => prevTrack(!audio.paused));
   nextBtn?.addEventListener('click', () => nextTrack(!audio.paused));
-
-  closeBtn?.addEventListener('click', () => {
-    hideDock(true);
-  });
+  closeBtn?.addEventListener('click', () => hideDock(true));
 
   volEl?.addEventListener('input', (e) => {
     const val = parseFloat(e.target.value);
@@ -254,27 +304,32 @@ export function initMusic() {
     saveState();
   });
 
-  seekEl?.addEventListener('input', () => {
-    state.seeking = true;
-    const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
-    if (curEl && dur > 0) {
-      curEl.textContent = formatTime((parseFloat(seekEl.value) / 100) * dur);
+  audio.addEventListener('loadedmetadata', renderProgress);
+  audio.addEventListener('durationchange', renderProgress);
+
+  audio.addEventListener('play', () => {
+    if (!audio.muted) {
+      syncPlayingUI(true);
+      showDock(true);
+      startProgressLoop();
     }
   });
 
-  seekEl?.addEventListener('change', () => {
-    const dur = Number.isFinite(audio.duration) ? audio.duration : 0;
-    if (dur > 0) {
-      audio.currentTime = (parseFloat(seekEl.value) / 100) * dur;
-    }
-    state.seeking = false;
-    syncProgressUI();
+  audio.addEventListener('pause', () => {
+    syncPlayingUI(false);
+    stopProgressLoop();
+    renderProgress();
   });
 
   audio.addEventListener('ended', () => {
-    if (state.loop && PLAYLIST.length === 1) {
-      audio.currentTime = 0;
-      audio.play().catch(() => {});
+    stopProgressLoop();
+    if (PLAYLIST.length === 1) {
+      if (state.loop) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      } else {
+        syncPlayingUI(false);
+      }
       return;
     }
     if (state.shuffle || idx < PLAYLIST.length - 1 || state.loop) {
@@ -283,25 +338,6 @@ export function initMusic() {
       syncPlayingUI(false);
     }
   });
-
-  audio.addEventListener('play', () => {
-    syncPlayingUI(!audio.muted);
-    if (!audio.muted) showDock(true);
-  });
-
-  audio.addEventListener('pause', () => {
-    syncPlayingUI(false);
-  });
-
-  audio.addEventListener('volumechange', () => {
-    if (!audio.muted) {
-      syncPlayingUI(!audio.paused);
-      if (!audio.paused) showDock(true);
-    }
-  });
-
-  audio.addEventListener('timeupdate', syncProgressUI);
-  audio.addEventListener('loadedmetadata', syncProgressUI);
 
   window.__TT_music = {
     togglePlay,
