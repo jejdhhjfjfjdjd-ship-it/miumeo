@@ -131,6 +131,31 @@ async function init(){
   initMenu();
   initMusic();
 
+  // TÍNH NĂNG TỰ ĐỘNG BẬT NHẠC KHI VÀO WEB
+  const autoPlayMusic = () => {
+    const audio = document.getElementById('dt-md-audio');
+    if (audio && audio.paused) {
+      // Trình duyệt chỉ cho phép phát nhạc khi có tương tác, 
+      // nên ta sẽ gọi play() ngay khi người dùng chạm vào màn hình lần đầu
+      audio.play().then(() => {
+        // Mở dock nhạc lên để hiển thị đang phát
+        const dock = document.getElementById('dt-music-dock');
+        const fab = document.getElementById('dt-music-fab');
+        if (dock) dock.hidden = false;
+        if (fab) fab.hidden = true;
+        // Xóa sự kiện sau khi đã bật thành công
+        document.removeEventListener('click', autoPlayMusic);
+        document.removeEventListener('touchstart', autoPlayMusic);
+      }).catch(() => {
+        // Nếu lỗi (do chưa có file, hoặc browser chặn) thì thôi
+      });
+    }
+  };
+  
+  // Lắng nghe tương tác đầu tiên của người dùng
+  document.addEventListener('click', autoPlayMusic, { once: true });
+  document.addEventListener('touchstart', autoPlayMusic, { once: true });
+
   buildSliders();
   bindPresets();
   bindShift();
