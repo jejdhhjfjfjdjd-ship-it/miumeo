@@ -3,166 +3,119 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#06080c">
-<title>TrongTan Studio — FF · Shader · Avatar</title>
+<meta name="theme-color" content="#000000">
+<title>TrongTan Studio V3</title>
 <link rel="icon" href="logo-avt.png">
 <link rel="stylesheet" href="css/style.css">
-<link rel="stylesheet" href="css/components.css">
-<link rel="stylesheet" href="css/music.css">
 </head>
 <body>
-
+<div class="glow-bg"></div>
 <div class="app">
   <header class="top">
     <div class="mark"><img src="logo-avt.png" alt="TT"></div>
-    <div><h1>TRONGTAN</h1><p>Studio · Hitbox · Shader · Avatar</p></div>
-    <span class="badge" id="statusBadge">ĐANG TẢI…</span>
+    <div class="title">
+      <h1>TRONGTAN<span>STUDIO</span></h1>
+      <div class="status" id="statusBadge"><span class="dot"></span> Đang tải...</div>
+    </div>
   </header>
 
-  <nav class="tabs" id="tabs">
-    <button class="on" data-tab="hitbox">🎯 Hitbox</button>
-    <button data-tab="shader">🔫 Shader</button>
-    <button data-tab="avatar">👤 Avatar</button>
-    <button data-tab="pack">📦 Gói</button>
-    <button data-tab="guide">📖 HD</button>
-  </nav>
-
-  <!-- HITBOX -->
-  <section class="panel on" id="panel-hitbox">
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-h"><h3>Preview Hitbox</h3><span class="pill">LIVE</span></div>
-        <svg id="mannequin" viewBox="0 0 220 390"></svg>
-        <ul class="stats" id="stats"></ul>
+  <main class="main-content">
+    <!-- TAB HITBOX (Gộp chung AIM/CHAMS) -->
+    <section class="glass-card">
+      <div class="card-header">
+        <h2>🎯 Tạo File Mod (Hitbox & Chams)</h2>
       </div>
-      <div class="card">
-        <div class="card-h"><h3>Preset nhanh</h3></div>
-        <div class="presets" id="presets">
-          <button class="preset on" data-preset="reset"><b>Gốc</b><i>×1.00</i></button>
-          <button class="preset" data-preset="ghimdau"><b>Ghim đầu</b><i>1.7</i></button>
-          <button class="preset" data-preset="dauto"><b>Đầu to</b><i>2.2</i></button>
-          <button class="preset" data-preset="thanhead"><b>Thân to</b><i>2.2</i></button>
-          <button class="preset" data-preset="magic"><b>Magic</b><i>Full</i></button>
-          <button class="preset" data-preset="combo"><b>Combo</b><i>Mix</i></button>
-          <button class="preset" data-preset="sniper"><b>Sniper</b><i>2.5</i></button>
-          <button class="preset" data-preset="toanthan"><b>Toàn thân</b><i>×1.5</i></button>
+      
+      <div class="settings-grid">
+        <div class="setting-item">
+          <label>Đầu (Head)</label>
+          <div class="range-wrap">
+            <input type="range" id="rg-head" min="0.5" max="5.0" step="0.1" value="1.0">
+            <span class="val" id="v-head">x1.0</span>
+          </div>
         </div>
-        <div class="card-h" style="margin-top:16px"><h3>Tinh chỉnh</h3></div>
-        <div id="sliders"></div>
-        <div class="srow">
-          <div class="sh"><span>Dịch đầu X</span><b id="shiftVal">0 cm</b></div>
-          <input class="rng" type="range" id="shift" min="-0.3" max="0.3" step="0.01" value="0">
+        <div class="setting-item">
+          <label>Thân (Spine)</label>
+          <div class="range-wrap">
+            <input type="range" id="rg-spine" min="0.5" max="5.0" step="0.1" value="1.0">
+            <span class="val" id="v-spine">x1.0</span>
+          </div>
+        </div>
+        <div class="setting-item">
+          <label>Hông (Hips)</label>
+          <div class="range-wrap">
+            <input type="range" id="rg-hips" min="0.5" max="5.0" step="0.1" value="1.0">
+            <span class="val" id="v-hips">x1.0</span>
+          </div>
+        </div>
+        <div class="setting-item">
+          <label>Tay (Arms)</label>
+          <div class="range-wrap">
+            <input type="range" id="rg-arms" min="0.5" max="5.0" step="0.1" value="1.0">
+            <span class="val" id="v-arms">x1.0</span>
+          </div>
+        </div>
+        <div class="setting-item">
+          <label>Chân (Legs)</label>
+          <div class="range-wrap">
+            <input type="range" id="rg-legs" min="0.5" max="5.0" step="0.1" value="1.0">
+            <span class="val" id="v-legs">x1.0</span>
+          </div>
         </div>
       </div>
-    </div>
-    <div class="card">
-      <div class="card-h"><h3>Bảng hitbox</h3><span class="pill" id="fname">…</span></div>
-      <div class="table-wrap"><table id="boneTable"><thead><tr><th>Bone</th><th>Radius</th><th>Height</th></tr></thead><tbody></tbody></table></div>
-      <div class="file-info"><span>📦 <b id="fsize">—</b></span><span>🔑 <b id="fhash">—</b></span></div>
-    </div>
-    <div class="actions">
-      <button class="gen" id="buildHitbox">⬇️ Tải cache_res</button>
-      <button class="btn2" id="buildPackHitbox">📦 Gói đầy đủ</button>
-    </div>
-  </section>
 
-  <!-- SHADER -->
-  <section class="panel" id="panel-shader">
-    <div class="sec"><h2>Preset shader</h2><span>11 bộ · AIM / CHAMS / ANTENA</span></div>
-    <div class="grid" id="shaderPresets"></div>
-    <div class="card">
-      <div class="card-h"><h3 id="cfgTitle">Súng & Viền</h3><span class="pill" id="cfgKind">SHADER</span></div>
-      <div class="hint" id="cfgHint"></div>
-      <div id="cfgBody"></div>
-    </div>
-    <div class="grid-2">
-      <div class="card"><div class="card-h"><h3>Preview súng</h3></div><svg id="gun" viewBox="0 0 320 150"></svg></div>
-      <div class="card"><div class="card-h"><h3>Bộ màu</h3></div><div class="colors" id="colors"></div></div>
-    </div>
-    <div class="actions"><button class="gen" id="buildShader">⬇️ Tải shader</button></div>
-  </section>
-
-  <!-- AVATAR -->
-  <section class="panel" id="panel-avatar">
-    <div class="grid-2">
-      <div class="card">
-        <div class="card-h"><h3>Preview Avatar</h3></div>
-        <div id="avCanvas" class="av-canvas"></div>
-        <ul class="stats" id="avStats"></ul>
+      <div class="action-row">
+        <button class="btn-primary" id="btn-build">⬇️ TẢI CACHE_RES (HITBOX)</button>
       </div>
-      <div class="card">
-        <div class="card-h"><h3>Cấu hình</h3></div>
-        <div class="presets small" id="avPresets">
-          <button class="preset on" data-av="headshot">Headshot</button>
-          <button class="preset" data-av="body">Body</button>
-          <button class="preset" data-av="magic">Magic</button>
+    </section>
+
+    <!-- TAB SHADER -->
+    <section class="glass-card">
+      <div class="card-header">
+        <h2>🔫 Shader & Chams</h2>
+      </div>
+      <div class="preset-chips">
+        <button class="chip on" data-shader="gold">Chuẩn Ảnh</button>
+        <button class="chip" data-shader="fire">Lửa Rực</button>
+        <button class="chip" data-shader="cyber">Cyber Neon</button>
+        <button class="chip" data-shader="toxic">Toxic</button>
+      </div>
+      <div class="action-row" style="margin-top: 20px;">
+        <button class="btn-secondary" id="btn-shader">⬇️ TẢI SHADER PATCH</button>
+      </div>
+    </section>
+
+    <!-- AVATAR (Ghi chú rõ là không liên quan tới Aim) -->
+    <section class="glass-card">
+      <div class="card-header">
+        <h2>👤 Avatar (Ngoại hình)</h2>
+      </div>
+      <p class="desc-text">Chỉnh sửa Avatar, súng to, vá lỗi hiển thị. <strong>Không ảnh hưởng tới Hitbox/Aim.</strong></p>
+      <div class="settings-grid">
+        <div class="setting-item">
+          <label>Súng to</label>
+          <label class="switch">
+            <input type="checkbox" id="chk-big-gun">
+            <span class="slider"></span>
+          </label>
         </div>
-        <div class="field"><label>Khung xương</label>
-          <select id="avBone" class="input"><option value="male">Male</option><option value="female">Female</option></select></div>
-        <div class="srow"><div class="sh"><span>Tỉ lệ</span><b id="avScaleVal">1.00</b></div>
-          <input class="rng" type="range" id="avScale" min="0.6" max="1.6" step="0.01" value="1"></div>
-        <div class="xyz">
-          <input class="input" type="number" id="avX" placeholder="X" value="0" step="0.01">
-          <input class="input" type="number" id="avY" placeholder="Y" value="0" step="0.01">
-          <input class="input" type="number" id="avZ" placeholder="Z" value="0" step="0.01">
+        <div class="setting-item">
+          <label>Vá MonoScript</label>
+          <label class="switch">
+            <input type="checkbox" id="chk-mono" checked>
+            <span class="slider"></span>
+          </label>
         </div>
-        <label class="check"><input type="checkbox" id="avBig"> Súng to</label>
-        <label class="check"><input type="checkbox" id="avMono" checked> Vá MonoScript</label>
-        <div class="field"><label>Ảnh riêng</label><input class="input" type="file" id="avFile" accept="image/*"></div>
-        <button class="gen" id="buildAvatar" style="margin-top:14px">📦 Tạo gói avatar</button>
       </div>
-    </div>
-  </section>
-
-  <!-- PACK -->
-  <section class="panel" id="panel-pack">
-    <div class="card center">
-      <h2>Tạo gói mod đầy đủ</h2>
-      <p>cache_res + shaders + assetindexer + config.json + HD.txt</p>
-      <div class="gamepick">
-        <button class="gcard on" data-game="ffm"><b>Free Fire MAX</b><i>com.dts.freefiremax</i></button>
-        <button class="gcard" data-game="ff"><b>Free Fire</b><i>com.dts.freefireth</i></button>
+      <div class="action-row">
+        <button class="btn-secondary" id="btn-avatar">⬇️ TẢI ASSETINDEXER</button>
       </div>
-      <button class="gen" id="buildPack2">📦 TẢI GÓI MOD (.zip)</button>
-    </div>
-  </section>
-
-  <!-- GUIDE -->
-  <section class="panel" id="panel-guide">
-    <div class="card">
-      <div class="card-h"><h3>Hướng dẫn cài đặt</h3></div>
-      <div class="g-step"><div class="g-n">1</div><div><b>Tải file .zip</b><p>Mở bằng ứng dụng "Tệp" (Files) trên iPhone.</p></div></div>
-      <div class="g-step"><div class="g-n">2</div><div><b>Giải nén & chép đè</b><p>Vào <code>Trên iPhone → Free Fire → Documents</code>. Chép <code>cache_res</code>, <code>shaders</code>, <code>assetindexer</code>.</p></div></div>
-      <div class="g-step"><div class="g-n">3</div><div><b>Mở lại game</b><p>Sao lưu gốc trước khi chép đè.</p></div></div>
-      <div class="g-step"><div class="g-n">4</div><div><b>Bị đá ra?</b><p>Khôi phục gốc, giảm scale về 1.5–1.8.</p></div></div>
-    </div>
-  </section>
+    </section>
+  </main>
 </div>
 
-<div class="gbar" id="gbar"><div class="in"><button class="gen" id="mbBtn">⬇️ TẢI NGAY</button></div></div>
+<div id="toast" class="toast"></div>
 
-<!-- NHẠC NỀN -->
-<button class="dt-music-fab" id="dt-music-fab"><span class="dt-fab-ic">♪</span> Nhạc nền</button>
-<div class="dt-music-dock" id="dt-music-dock" hidden>
-  <div class="dt-md-h">
-    <img class="dt-md-art" id="dt-md-art" src="logo-avt.png" alt="">
-    <div class="dt-md-m"><b id="dt-md-title">TrongTan BGM</b><small id="dt-md-artist">Chill · Lofi</small></div>
-    <button class="dt-md-b" id="dt-md-play">▶</button>
-    <button class="dt-md-b" id="dt-md-close">✕</button>
-  </div>
-  <div class="dt-md-body"><audio id="dt-md-audio" controls preload="none"></audio></div>
-</div>
-
-<!-- MENU -->
-<button class="dt-burger" id="dt-burger">☰</button>
-<div class="dt-menu" id="dt-menu" hidden>
-  <div class="dt-menu-h">TrongTan Studio</div>
-  <button class="dt-menu-item" id="dt-menu-music">🎵 Bật / tắt nhạc nền</button>
-  <button class="dt-menu-item" id="dt-menu-refresh">🔄 Tải lại trang</button>
-  <div class="dt-menu-note">v2.0 · TrongTan</div>
-</div>
-
-<div id="toast"></div>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>
