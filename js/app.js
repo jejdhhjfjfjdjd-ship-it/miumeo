@@ -129,32 +129,44 @@ function bindGameCards(){
 async function init(){
   initTabs();
   initMenu();
-  initMusic();
+  initMusic(); // Khởi tạo module âm thanh (lấy thẻ audio)
 
-  // TÍNH NĂNG TỰ ĐỘNG BẬT NHẠC KHI VÀO WEB
-  const autoPlayMusic = () => {
-    const audio = document.getElementById('dt-md-audio');
+  // ==========================================
+  // LOGIC TỰ ĐỘNG PHÁT NHẠC (LÁCH LUẬT TRÌNH DUYỆT)
+  // ==========================================
+  const audio = document.getElementById('dt-md-audio');
+  const dock = document.getElementById('dt-music-dock');
+  const fab = document.getElementById('dt-music-fab');
+
+  const playMusic = () => {
     if (audio && audio.paused) {
-      // Trình duyệt chỉ cho phép phát nhạc khi có tương tác, 
-      // nên ta sẽ gọi play() ngay khi người dùng chạm vào màn hình lần đầu
       audio.play().then(() => {
-        // Mở dock nhạc lên để hiển thị đang phát
-        const dock = document.getElementById('dt-music-dock');
-        const fab = document.getElementById('dt-music-fab');
+        // Nếu phát thành công, mở thanh Dock nhạc lên
         if (dock) dock.hidden = false;
         if (fab) fab.hidden = true;
-        // Xóa sự kiện sau khi đã bật thành công
-        document.removeEventListener('click', autoPlayMusic);
-        document.removeEventListener('touchstart', autoPlayMusic);
+        // Lưu lại trạng thái "đã tương tác" để lần sau tự phát luôn
+        localStorage.setItem('tt-auto-music', 'on');
       }).catch(() => {
-        // Nếu lỗi (do chưa có file, hoặc browser chặn) thì thôi
+        // Bị trình duyệt chặn (chưa tương tác)
       });
     }
   };
-  
-  // Lắng nghe tương tác đầu tiên của người dùng
-  document.addEventListener('click', autoPlayMusic, { once: true });
-  document.addEventListener('touchstart', autoPlayMusic, { once: true });
+
+  // 1. Thử phát ngay lập tức khi vừa load web
+  playMusic();
+
+  // 2. Nếu bị chặn, chờ người dùng chạm vào màn hình lần đầu
+  if (localStorage.getItem('tt-auto-music') !== 'on') {
+    const enableAudio = () => {
+      playMusic();
+      document.removeEventListener('click', enableAudio);
+      document.removeEventListener('touchstart', enableAudio);
+    };
+    document.addEventListener('click', enableAudio, { once: true });
+    document.addEventListener('touchstart', enableAudio, { once: true });
+  }
+
+  // ==========================================
 
   buildSliders();
   bindPresets();
