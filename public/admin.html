@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Quản trị · Công Thức 9→12</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🛠️</text></svg>">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span class="logo">🛠️</span><span>Quản trị</span></div>
+    <nav class="top-nav">
+      <a href="/">← Trang chủ</a>
+      <a href="#" id="logoutBtn" style="display:none">Đăng xuất</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <!-- LOGIN -->
+  <div class="admin-login" id="loginBox">
+    <h2>🔐 Đăng nhập quản trị</h2>
+    <p>Nhập mã PIN để quản lý công thức, bài giảng, đề thi.</p>
+    <div class="fld"><label>Mã PIN</label><input type="password" id="pin" placeholder="••••" autocomplete="current-password"></div>
+    <button class="btn" id="loginBtn" style="width:100%">Đăng nhập</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dash" style="display:none">
+    <h2 class="section-title" style="margin-top:20px">📊 Tổng quan <span class="tag" id="updatedAt"></span></h2>
+    <div class="stats" id="ovStats"></div>
+
+    <div class="tabs">
+      <button data-tab="formulas" class="on">📐 Công thức</button>
+      <button data-tab="videos">🎬 Bài giảng</button>
+      <button data-tab="exams">📝 Đề thi</button>
+      <button data-tab="foundations">🧱 Lấy gốc</button>
+      <button data-tab="settings">⚙️ Cài đặt</button>
+      <button data-tab="logs">📜 Nhật ký</button>
+    </div>
+
+    <!-- FORMULAS -->
+    <section class="panel on" id="panel-formulas">
+      <div class="card" style="margin-bottom:14px">
+        <h3>➕ Thêm công thức</h3>
+        <div class="form-grid" style="margin-top:10px">
+          <label class="fld">Tiêu đề *<input type="text" id="fm_title" placeholder="VD: Công thức nghiệm bậc hai"></label>
+          <label class="fld">Chủ đề<input type="text" id="fm_topic" placeholder="VD: Phương trình bậc hai"></label>
+          <label class="fld">Khối<select id="fm_grade"><option value="9">Lớp 9</option><option value="10">Lớp 10</option><option value="11">Lớp 11</option><option value="12">Lớp 12</option></select></label>
+          <label class="fld">Môn<select id="fm_subject"><option value="toan">Toán</option><option value="van">Văn</option><option value="anh">Anh</option></select></label>
+          <label class="fld full">LaTeX / nội dung<input type="text" id="fm_latex" placeholder="x = \frac{-b\pm\sqrt{\Delta}}{2a}"></label>
+          <label class="fld full">Ghi chú<input type="text" id="fm_note" placeholder="Điều kiện áp dụng…"></label>
+        </div>
+        <button class="btn" id="fm_add" style="margin-top:12px">Lưu công thức</button>
+      </div>
+      <div class="controls">
+        <select id="fm_fgrade"><option value="">Tất cả khối</option><option>9</option><option>10</option><option>11</option><option>12</option></select>
+        <select id="fm_fsubj"><option value="">Tất cả môn</option><option value="toan">Toán</option><option value="van">Văn</option><option value="anh">Anh</option></select>
+        <span class="tag" id="fm_list_count"></span>
+      </div>
+      <div id="fm_list"></div>
+    </section>
+
+    <!-- VIDEOS -->
+    <section class="panel" id="panel-videos">
+      <div class="card" style="margin-bottom:14px">
+        <h3>➕ Thêm bài giảng YouTube</h3>
+        <div class="form-grid" style="margin-top:10px">
+          <label class="fld">Tiêu đề *<input type="text" id="vd_title" placeholder="VD: Toán 12 – Khảo sát hàm số"></label>
+          <label class="fld">Kênh / GV<input type="text" id="vd_channel" placeholder="VD: Thầy Nguyễn…"></label>
+          <label class="fld">Khối<select id="vd_grade"><option value="9">Lớp 9</option><option value="10">Lớp 10</option><option value="11">Lớp 11</option><option value="12">Lớp 12</option></select></label>
+          <label class="fld">Môn<select id="vd_subject"><option value="toan">Toán</option><option value="van">Văn</option><option value="anh">Anh</option></select></label>
+          <label class="fld full">Link YouTube *<input type="text" id="vd_url" placeholder="https://youtube.com/watch?v=…"></label>
+        </div>
+        <button class="btn" id="vd_add" style="margin-top:12px">Lưu bài giảng</button>
+      </div>
+      <div id="vd_list"></div>
+    </section>
+
+    <!-- EXAMS -->
+    <section class="panel" id="panel-exams">
+      <div class="card" style="margin-bottom:14px">
+        <h3>➕ Thêm đề / tài liệu</h3>
+        <div class="form-grid" style="margin-top:10px">
+          <label class="fld">Tiêu đề *<input type="text" id="ex_title" placeholder="VD: Đề thi giữa kì I Toán 12"></label>
+          <label class="fld">Loại<select id="ex_type"><option>Đề sở</option><option>Đề thi</option><option>Đáp án</option><option>Chuyên đề</option><option>Sách</option><option>Khác</option></select></label>
+          <label class="fld">Khối<select id="ex_grade"><option value="9">Lớp 9</option><option value="10">Lớp 10</option><option value="11">Lớp 11</option><option value="12">Lớp 12</option></select></label>
+          <label class="fld">Môn<select id="ex_subject"><option value="toan">Toán</option><option value="van">Văn</option><option value="anh">Anh</option></select></label>
+          <label class="fld full">Link file (Drive/Dropbox/URL) *<input type="text" id="ex_url" placeholder="https://drive.google.com/…"></label>
+          <label class="fld full">Ghi chú<input type="text" id="ex_note" placeholder="Năm học, nguồn…"></label>
+        </div>
+        <button class="btn" id="ex_add" style="margin-top:12px">Lưu đề thi</button>
+      </div>
+      <div id="ex_list"></div>
+    </section>
+
+    <!-- FOUNDATIONS -->
+    <section class="panel" id="panel-foundations">
+      <div class="card" style="margin-bottom:14px">
+        <h3>➕ Thêm mục "Lấy gốc"</h3>
+        <div class="form-grid" style="margin-top:10px">
+          <label class="fld">Tiêu đề *<input type="text" id="fd_title" placeholder="VD: Chống mất gốc Toán"></label>
+          <label class="fld">Môn<select id="fd_subject"><option value="toan">Toán</option><option value="van">Văn</option><option value="anh">Anh</option></select></label>
+          <label class="fld full">Nội dung<input type="text" id="fd_content" placeholder="Mô tả kiến thức cần nắm…"></label>
+          <label class="fld full">Link tài liệu (tuỳ chọn)<input type="text" id="fd_link" placeholder="https://…"></label>
+        </div>
+        <button class="btn" id="fd_add" style="margin-top:12px">Lưu mục lấy gốc</button>
+      </div>
+      <div id="fd_list"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="panel" id="panel-settings">
+      <div class="card">
+        <h3>⚙️ Cấu hình chung</h3>
+        <div class="form-grid" style="margin-top:10px">
+          <label class="fld">Tên site<input type="text" id="st_siteName"></label>
+          <label class="fld">Liên hệ / Fanpage<input type="text" id="st_contact"></label>
+          <label class="fld full">Khẩu hiệu<input type="text" id="st_tagline"></label>
+          <label class="fld full">Kênh YouTube<input type="text" id="st_youtubeChannel"></label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">
+          <button class="btn" id="st_save">Lưu cấu hình</button>
+          <button class="btn sec" id="seed_merge">🌱 Nạp dữ liệu mẫu (gộp)</button>
+          <button class="btn sec" id="seed_reset">♻️ Nạp lại mẫu (ghi đè)</button>
+          <button class="btn danger" id="wipe">🗑️ Xoá toàn bộ dữ liệu</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGS -->
+    <section class="panel" id="panel-logs">
+      <div class="card">
+        <h3>📜 Nhật ký hoạt động</h3>
+        <table><thead><tr><th>Thời gian</th><th>Hành động</th><th>Chi tiết</th></tr></thead><tbody id="logBody"></tbody></table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div id="toast"></div>
+<script src="/shared.js"></script>
+<script src="/admin.js"></script>
+</body>
+</html>

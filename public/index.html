@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Công Thức 9→12 · Kho công thức, bài giảng, đề thi</title>
+<meta name="description" content="Kho công thức Toán – Văn – Anh lớp 9 đến 12, bài giảng YouTube, đề thi và mục lấy gốc.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📚</text></svg>">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span class="logo">📚</span><span id="brandName">Công Thức 9→12</span></div>
+    <nav class="top-nav">
+      <a href="#formulas">Công thức</a>
+      <a href="#videos">Bài giảng</a>
+      <a href="#exams">Đề thi</a>
+      <a href="#foundations">Lấy gốc</a>
+      <a href="/admin">Admin</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <h1 id="heroTitle">Kho công thức & tài liệu 9→12</h1>
+    <p id="heroTag">Tổng hợp công thức Toán – Ngữ văn – Tiếng Anh, bài giảng YouTube, đề thi và lộ trình lấy gốc.</p>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <div class="controls">
+    <div class="seg" id="gradeSeg">
+      <button data-grade="" class="on">Tất cả</button>
+      <button data-grade="9">Lớp 9</button>
+      <button data-grade="10">Lớp 10</button>
+      <button data-grade="11">Lớp 11</button>
+      <button data-grade="12">Lớp 12</button>
+    </div>
+    <div class="seg" id="subjSeg">
+      <button data-subject="" class="on">3 môn</button>
+      <button data-subject="toan">📐 Toán</button>
+      <button data-subject="van">📖 Văn</button>
+      <button data-subject="anh">🔤 Anh</button>
+    </div>
+    <input type="search" id="search" placeholder="🔍 Tìm công thức, chủ đề, từ khoá…">
+  </div>
+
+  <section id="formulas">
+    <h2 class="section-title">📐 Công thức & kiến thức <span class="tag" id="fmCount"></span></h2>
+    <div class="grid" id="fmGrid"></div>
+  </section>
+
+  <section id="videos">
+    <h2 class="section-title">🎬 Bài giảng YouTube <span class="tag" id="vdCount"></span></h2>
+    <div class="grid" id="vdGrid"></div>
+  </section>
+
+  <section id="exams">
+    <h2 class="section-title">📝 Đề thi & tài liệu <span class="tag" id="exCount"></span></h2>
+    <div class="grid" id="exGrid"></div>
+  </section>
+
+  <section id="foundations">
+    <h2 class="section-title">🧱 Lấy gốc 3 môn <span class="tag" id="fdCount"></span></h2>
+    <div class="grid" id="fdGrid"></div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="container">
+    <span>© <span id="yr"></span> <span id="footName">Công Thức 9→12</span></span>
+    <span id="footContact"></span>
+  </div>
+</footer>
+
+<div id="toast"></div>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+<script src="/shared.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
