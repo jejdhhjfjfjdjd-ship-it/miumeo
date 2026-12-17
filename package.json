@@ -1,0 +1,14 @@
+{
+  "name": "edu-formula-hub",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Hub công thức 9→12: công thức Toán-Văn-Anh, bài giảng YouTube, đề thi, lấy gốc. Node thuần, 0 dependency.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node tests/smoke.mjs"
+  },
+  "engines": { "node": ">=18" },
+  "license": "MIT"
+}
